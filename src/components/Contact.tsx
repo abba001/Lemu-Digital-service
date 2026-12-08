@@ -1,8 +1,28 @@
+import { useState } from 'react';
 import { useReveal } from '@/hooks/useReveal';
+import { supabase } from '@/lib/supabase';
 import { MapPin, Phone, Mail, Clock, MessageSquare, MessageCircle, Navigation, ExternalLink } from 'lucide-react';
+
+const SERVICE_OPTIONS = [
+  'NYSC Registration',
+  'WAEC Registration',
+  'NECO Registration',
+  'Printing',
+  'Photocopying',
+  'Scanning',
+  'Internet Browsing',
+  'AI Content Creation',
+  'Website Development',
+  'CAC Company Registration',
+  'AI / Web Training',
+  'Other',
+];
 
 export default function Contact() {
   const { ref, revealed } = useReveal<HTMLDivElement>();
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const contactInfo = [
     {
@@ -26,6 +46,34 @@ export default function Contact() {
       lines: ['Mon – Fri: 8:00 AM – 7:00 PM', 'Saturday: 9:00 AM – 6:00 PM', 'Sunday: Closed'],
     },
   ];
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+
+    setSubmitting(true);
+    setError(null);
+
+    const { error: insertError } = await supabase.from('contact_messages').insert({
+      name: String(data.get('name') ?? '').trim(),
+      phone: String(data.get('phone') ?? '').trim(),
+      email: String(data.get('email') ?? '').trim() || null,
+      service: String(data.get('service') ?? ''),
+      message: String(data.get('message') ?? '').trim(),
+    });
+
+    if (insertError) {
+      setError("Sorry, something went wrong and your message wasn't sent. Please try again, or reach us directly on WhatsApp.");
+      setSubmitting(false);
+      return;
+    }
+
+    form.reset();
+    setSubmitting(false);
+    setSuccess(true);
+    setTimeout(() => setSuccess(false), 5000);
+  }
 
   return (
     <section id="contact" className="py-24 bg-white relative overflow-hidden">
@@ -142,23 +190,13 @@ export default function Contact() {
               Tell us what you need and we'll get back to you as soon as possible.
             </p>
 
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.currentTarget;
-                form.reset();
-                const msg = document.getElementById('contact-success');
-                if (msg) {
-                  msg.classList.remove('hidden');
-                  setTimeout(() => msg.classList.add('hidden'), 5000);
-                }
-              }}
-            >
+            <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-white/80 mb-1.5">Full Name</label>
+                  <label htmlFor="contact-name" className="block text-sm font-medium text-white/80 mb-1.5">Full Name</label>
                   <input
+                    id="contact-name"
+                    name="name"
                     type="text"
                     required
                     placeholder="Your name"
@@ -166,8 +204,10 @@ export default function Contact() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-white/80 mb-1.5">Phone Number</label>
+                  <label htmlFor="contact-phone" className="block text-sm font-medium text-white/80 mb-1.5">Phone Number</label>
                   <input
+                    id="contact-phone"
+                    name="phone"
                     type="tel"
                     required
                     placeholder="080..."
@@ -177,8 +217,10 @@ export default function Contact() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white/80 mb-1.5">Email</label>
+                <label htmlFor="contact-email" className="block text-sm font-medium text-white/80 mb-1.5">Email</label>
                 <input
+                  id="contact-email"
+                  name="email"
                   type="email"
                   placeholder="you@example.com"
                   className="w-full px-4 py-2.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white text-sm placeholder:text-white/40 focus:ring-2 focus:ring-secondary-400 focus:border-secondary-400 outline-none transition-all"
@@ -186,30 +228,25 @@ export default function Contact() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white/80 mb-1.5">Service Needed</label>
+                <label htmlFor="contact-service" className="block text-sm font-medium text-white/80 mb-1.5">Service Needed</label>
                 <select
+                  id="contact-service"
+                  name="service"
                   required
                   className="w-full px-4 py-2.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white text-sm focus:ring-2 focus:ring-secondary-400 focus:border-secondary-400 outline-none transition-all [&>option]:text-neutral-800"
                 >
                   <option value="">Select a service</option>
-                  <option>NYSC Registration</option>
-                  <option>WAEC Registration</option>
-                  <option>NECO Registration</option>
-                  <option>Printing</option>
-                  <option>Photocopying</option>
-                  <option>Scanning</option>
-                  <option>Internet Browsing</option>
-                  <option>AI Content Creation</option>
-                  <option>Website Development</option>
-                  <option>CAC Company Registration</option>
-                  <option>AI / Web Training</option>
-                  <option>Other</option>
+                  {SERVICE_OPTIONS.map((service) => (
+                    <option key={service}>{service}</option>
+                  ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white/80 mb-1.5">Message</label>
+                <label htmlFor="contact-message" className="block text-sm font-medium text-white/80 mb-1.5">Message</label>
                 <textarea
+                  id="contact-message"
+                  name="message"
                   rows={4}
                   required
                   placeholder="Tell us more about what you need..."
@@ -219,17 +256,23 @@ export default function Contact() {
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-secondary-500 hover:bg-secondary-600 text-white font-semibold rounded-xl shadow-lg shadow-secondary-500/20 transition-all duration-300 hover:scale-[1.02]"
+                disabled={submitting}
+                className="w-full py-3.5 bg-secondary-500 hover:bg-secondary-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-lg shadow-secondary-500/20 transition-all duration-300 hover:scale-[1.02]"
               >
-                Send Message
+                {submitting ? 'Sending...' : 'Send Message'}
               </button>
 
-              <div
-                id="contact-success"
-                className="hidden p-4 rounded-xl bg-green-500/20 border border-green-400/30 text-green-300 text-sm text-center"
-              >
-                Thank you! Your message has been sent. We'll get back to you shortly.
-              </div>
+              {success && (
+                <div className="p-4 rounded-xl bg-green-500/20 border border-green-400/30 text-green-300 text-sm text-center">
+                  Thank you! Your message has been sent. We'll get back to you shortly.
+                </div>
+              )}
+
+              {error && (
+                <div className="p-4 rounded-xl bg-red-500/20 border border-red-400/30 text-red-200 text-sm text-center">
+                  {error}
+                </div>
+              )}
             </form>
           </div>
         </div>
