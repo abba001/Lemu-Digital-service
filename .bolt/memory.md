@@ -2,30 +2,37 @@
 
 ## Product intent & audience
 
-- LEMU Digital Services — agency landing page with a "Send Us a Message" contact form; audience is prospective clients.
-- Core flow now: visitors submit contact inquiries (name, phone, email, service needed, message) into a database.
+- LEMU Digital Services — agency landing page; audience is prospective clients and now online course students.
+- Core flows: contact inquiries (name, phone, email, service, message) persisted to database; online course interest booking (name, email, phone) persisted per course.
+- New "LEMU Online Academy" offerings: AI Content Creation (₦25,000), Website Development (₦45,000), AI + Web Combo (₦60,000) — online live-class format.
+- External academy portal: https://academy.innotechideationhub.org/courses — linked from Courses section banner and booking success screen.
+- Online payments are desired but not yet implemented; Stripe not set up (user was given bolt.new/setup/stripe instructions). Current flow captures interest; payment collected on follow-up.
 
 ## Brand personality & voice
 
-- Professional, service-oriented agency tone; user-facing copy is reassuring and clear (e.g., error messages suggest retry or WhatsApp fallback).
+- Professional, service-oriented agency tone; reassuring, clear copy (errors suggest retry or WhatsApp fallback).
+- Academy section positions the brand as an AI-forward tech educator.
 
 ## Visual design & UX direction
 
-- Landing page built with Vite + React + Tailwind + lucide-react icons.
-- Contact form shows full async states: "Sending..." loading state on the button, green success/thank-you confirmation, red inline error on failure.
-- A services dropdown in the form mirrors the services listed on the site (keep options in sync if services change).
-- Form failure path encourages WhatsApp as a human fallback channel.
+- Vite + React + Tailwind + lucide-react icons; `@/` path alias.
+- Cinematic dark hero: animated headline that "types" and cycles through AI names (Claude, ChatGPT, DeepSeek, Gemini), ambient moving lights, subtle grid, glowing effects; hero links to courses.
+- Dark-themed Courses section with course cards (topics, duration, format, level).
+- Navbar includes "Courses" link and "Enroll Now" CTA.
+- Contact form async states: "Sending..." button loading, green success confirmation, red inline errors; failure copy points to WhatsApp fallback.
+- Services dropdown mirrors services listed on the site — keep in sync.
+- Booking form: opens per course, success screen after submit, prevents duplicate booking of the same course by the same person.
 
 ## Decisions, constraints & rationale
 
-- Supabase is provisioned for the session and used as the database; client helper created to access it from the app.
-- Database table `contact_messages`-style schema stores name, phone, email, service, message, timestamp.
-- Row-level security: public (anon) can INSERT only — no read/update/delete from the client; reads reserved for trusted/server-side access (e.g., future admin view).
-- Form previously just reset on submit (messages lost); now persists every submission.
-- Sticking to lucide-react for icons and no extra UI packages (see `.bolt/prompt`).
+- Supabase is the database; client helper exists for app access.
+- `contact_messages`-style table: name, phone, email, service, message, timestamp. RLS: anon INSERT only; reads reserved for trusted/server-side or future admin flow.
+- New table for course interest bookings (name, email, phone, course) — used for follow-up until payments are automated.
+- No Stripe integration yet; no checkout code added pending user setup.
+- Sticking to lucide-react, no extra UI packages (per `.bolt/prompt`).
 
 ## Open questions & assumptions
 
-- No admin UI yet; user may want a page to view and mark messages as handled (suggested next step).
-- Reading submissions is assumed to be handled outside the client app or via a future admin auth flow.
-- Assume WhatsApp contact link exists in the site (referenced in error copy).
+- No admin UI for viewing contact messages or bookings; may be requested next.
+- Stripe integration pending — user must create account and provide setup before checkout can be wired.
+- Assume WhatsApp contact link exists on site (referenced in error copy).

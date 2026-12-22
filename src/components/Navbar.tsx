@@ -3,6 +3,7 @@ import { Menu, X, Printer } from 'lucide-react';
 
 const links = [
   { label: 'Home', href: '#home' },
+  { label: 'Courses', href: '#courses' },
   { label: 'Services', href: '#services' },
   { label: 'About', href: '#about' },
   { label: 'Pricing', href: '#pricing' },
@@ -74,14 +75,14 @@ export default function Navbar() {
 
         <div className="hidden lg:block">
           <a
-            href="#contact"
+            href="#courses"
             className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 hover:shadow-lg hover:scale-105 ${
               scrolled
                 ? 'bg-secondary-500 text-white hover:bg-secondary-600'
                 : 'bg-white text-primary-700 hover:bg-white/90'
             }`}
           >
-            Visit Us
+            Enroll Now
           </a>
         </div>
 
@@ -116,11 +117,11 @@ export default function Navbar() {
             ))}
             <li className="mt-2">
               <a
-                href="#contact"
+                href="#courses"
                 onClick={() => setOpen(false)}
                 className="block text-center px-5 py-3 rounded-xl text-sm font-semibold bg-secondary-500 text-white hover:bg-secondary-600 transition-colors"
               >
-                Visit Us
+                Enroll Now
               </a>
             </li>
           </ul>

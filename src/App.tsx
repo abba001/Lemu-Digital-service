@@ -1,5 +1,6 @@
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
+import Courses from '@/components/Courses';
 import Services from '@/components/Services';
 import About from '@/components/About';
 import Pricing from '@/components/Pricing';
@@ -13,6 +14,7 @@ function App() {
       <Navbar />
       <main>
         <Hero />
+        <Courses />
         <Services />
         <About />
         <Pricing />
