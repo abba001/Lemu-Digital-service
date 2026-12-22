@@ -18,11 +18,11 @@ const HOLD_MS = 1600;
 const ERASE_SPEED_MS = 35;
 
 const cinematicTools = [
-  { label: 'AI automation', icon: Zap, className: 'bg-emerald-500 text-emerald-950' },
-  { label: 'GitHub', icon: Github, className: 'bg-neutral-950 text-white' },
-  { label: 'AI creation', icon: Sparkles, className: 'bg-orange-500 text-white' },
-  { label: 'Web development', icon: Triangle, className: 'bg-black text-white' },
-  { label: 'AI assistants', icon: Bot, className: 'bg-sky-100 text-primary-700' },
+  { label: 'AI automation', icon: Zap, className: 'bg-emerald-500 text-emerald-950', left: '7%', top: '44%' },
+  { label: 'GitHub', icon: Github, className: 'bg-neutral-950 text-white', left: '27%', top: '16%' },
+  { label: 'AI creation', icon: Sparkles, className: 'bg-orange-500 text-white', left: '50%', top: '0%' },
+  { label: 'Web development', icon: Triangle, className: 'bg-black text-white', left: '73%', top: '16%' },
+  { label: 'AI assistants', icon: Bot, className: 'bg-sky-100 text-primary-700', left: '93%', top: '44%' },
 ] as const;
 
 function useTypewriter(words: readonly string[]) {
@@ -97,16 +97,22 @@ export default function Hero() {
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 w-full">
         <div className="max-w-3xl">
-          <div className="relative mb-9 flex items-center justify-center sm:justify-start gap-3 sm:gap-5 animate-fade-in" aria-label="AI and digital tools">
-            <div className="absolute left-1/2 sm:left-1/3 top-1/2 -translate-x-1/2 -translate-y-1/2 w-52 sm:w-72 h-20 rounded-full border border-white/10 bg-white/[0.03] blur-[1px] animate-cinematic-breathe" />
+          <div className="relative mb-8 h-36 sm:h-48 w-full max-w-[680px] animate-fade-in" aria-label="AI and digital tools">
+            <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[90%] h-[78%] rounded-[50%] border border-white/10 bg-white/[0.03] blur-[1px] animate-cinematic-breathe" />
+            <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[72%] h-[58%] rounded-[50%] border border-secondary-400/10" />
             {cinematicTools.map((tool, index) => (
               <div
                 key={tool.label}
-                className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-2xl ${tool.className} flex items-center justify-center shadow-2xl border border-white/20 animate-cinematic-float ${index === 0 || index === 4 ? 'translate-y-3 sm:translate-y-4' : ''}`}
-                style={{ animationDelay: `${index * 0.55}s` }}
-                title={tool.label}
+                className="absolute -translate-x-1/2"
+                style={{ left: tool.left, top: tool.top }}
               >
-                <tool.icon className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={index === 2 ? 1.8 : 2.2} />
+                <div
+                  className={`w-12 h-12 sm:w-16 sm:h-16 rounded-2xl ${tool.className} flex items-center justify-center shadow-2xl border border-white/20 animate-cinematic-float`}
+                  style={{ animationDelay: `${index * 0.55}s` }}
+                  title={tool.label}
+                >
+                  <tool.icon className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={index === 2 ? 1.8 : 2.2} />
+                </div>
               </div>
             ))}
           </div>

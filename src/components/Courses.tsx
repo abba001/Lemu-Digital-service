@@ -110,6 +110,9 @@ export default function Courses() {
       name: String(data.get('name') ?? '').trim(),
       email: String(data.get('email') ?? '').trim().toLowerCase(),
       phone: String(data.get('phone') ?? '').trim() || null,
+      education_level: String(data.get('education_level') ?? '').trim() || null,
+      learning_goals: String(data.get('learning_goals') ?? '').trim() || null,
+      preferred_schedule: String(data.get('preferred_schedule') ?? '').trim() || null,
       course_slug: selectedCourse.slug,
       course_title: selectedCourse.title,
     });
@@ -266,7 +269,7 @@ export default function Courses() {
           onClick={closeBooking}
         >
           <div
-            className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 animate-scale-in"
+            className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-8 animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -357,6 +360,57 @@ export default function Courses() {
                     />
                   </div>
 
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="booking-education" className="block text-sm font-medium text-neutral-700 mb-1.5">
+                        Education / Work Level <span className="text-neutral-400 font-normal">(optional)</span>
+                      </label>
+                      <select
+                        id="booking-education"
+                        name="education_level"
+                        className="w-full px-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 text-sm text-neutral-800 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                      >
+                        <option value="">Select level</option>
+                        <option>Secondary school</option>
+                        <option>Student</option>
+                        <option>Graduate</option>
+                        <option>Working professional</option>
+                        <option>Business owner</option>
+                        <option>Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="booking-schedule" className="block text-sm font-medium text-neutral-700 mb-1.5">
+                        Preferred Schedule <span className="text-neutral-400 font-normal">(optional)</span>
+                      </label>
+                      <select
+                        id="booking-schedule"
+                        name="preferred_schedule"
+                        className="w-full px-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 text-sm text-neutral-800 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                      >
+                        <option value="">Choose schedule</option>
+                        <option>Weekday mornings</option>
+                        <option>Weekday evenings</option>
+                        <option>Saturday</option>
+                        <option>Sunday</option>
+                        <option>Any schedule</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="booking-goals" className="block text-sm font-medium text-neutral-700 mb-1.5">
+                      What do you want to achieve? <span className="text-neutral-400 font-normal">(optional)</span>
+                    </label>
+                    <textarea
+                      id="booking-goals"
+                      name="learning_goals"
+                      rows={3}
+                      placeholder="Tell us what you hope to learn or build..."
+                      className="w-full px-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 text-sm text-neutral-800 placeholder:text-neutral-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all resize-none"
+                    />
+                  </div>
+
                   {error && (
                     <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm leading-relaxed">
                       {error}
@@ -371,8 +425,8 @@ export default function Courses() {
                     {submitting ? 'Booking...' : 'Book My Interest'}
                   </button>
                   <p className="text-[11px] text-neutral-400 text-center leading-relaxed">
-                    No payment now — we'll contact you to confirm your spot and
-                    take payment securely before class starts.
+                    No payment now — we'll use these details to confirm your
+                    spot and send payment instructions before class starts.
                   </p>
                 </form>
               </>

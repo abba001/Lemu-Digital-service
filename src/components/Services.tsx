@@ -108,12 +108,13 @@ export default function Services() {
   const { ref, revealed } = useReveal<HTMLDivElement>();
 
   return (
-    <section id="services" className="py-24 bg-neutral-50 relative overflow-hidden">
+    <section id="services" className="py-24 -mt-px bg-neutral-50 relative overflow-hidden">
+      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-neutral-900 via-neutral-900/35 to-neutral-50 pointer-events-none" />
       <div className="absolute -top-20 -right-20 w-80 h-80 bg-primary-100/50 rounded-full blur-3xl" />
 
       <div
         ref={ref}
-        className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative ${revealed ? 'revealed' : 'reveal'}`}
+        className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 ${revealed ? 'revealed' : 'reveal'}`}
       >
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
