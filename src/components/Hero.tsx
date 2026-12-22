@@ -1,10 +1,29 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Printer, FileCheck, Users, Clock } from 'lucide-react';
+import {
+  Bot,
+  ChevronDown,
+  FileCheck,
+  Github,
+  Printer,
+  Sparkles,
+  Triangle,
+  Users,
+  Zap,
+  Clock,
+} from 'lucide-react';
 
 const AI_NAMES = ['Claude', 'ChatGPT', 'DeepSeek', 'Gemini'] as const;
 const TYPE_SPEED_MS = 70;
 const HOLD_MS = 1600;
 const ERASE_SPEED_MS = 35;
+
+const cinematicTools = [
+  { label: 'AI automation', icon: Zap, className: 'bg-emerald-500 text-emerald-950' },
+  { label: 'GitHub', icon: Github, className: 'bg-neutral-950 text-white' },
+  { label: 'AI creation', icon: Sparkles, className: 'bg-orange-500 text-white' },
+  { label: 'Web development', icon: Triangle, className: 'bg-black text-white' },
+  { label: 'AI assistants', icon: Bot, className: 'bg-sky-100 text-primary-700' },
+] as const;
 
 function useTypewriter(words: readonly string[]) {
   const [wordIndex, setWordIndex] = useState(0);
@@ -78,6 +97,20 @@ export default function Hero() {
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 w-full">
         <div className="max-w-3xl">
+          <div className="relative mb-9 flex items-center justify-center sm:justify-start gap-3 sm:gap-5 animate-fade-in" aria-label="AI and digital tools">
+            <div className="absolute left-1/2 sm:left-1/3 top-1/2 -translate-x-1/2 -translate-y-1/2 w-52 sm:w-72 h-20 rounded-full border border-white/10 bg-white/[0.03] blur-[1px] animate-cinematic-breathe" />
+            {cinematicTools.map((tool, index) => (
+              <div
+                key={tool.label}
+                className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-2xl ${tool.className} flex items-center justify-center shadow-2xl border border-white/20 animate-cinematic-float ${index === 0 || index === 4 ? 'translate-y-3 sm:translate-y-4' : ''}`}
+                style={{ animationDelay: `${index * 0.55}s` }}
+                title={tool.label}
+              >
+                <tool.icon className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={index === 2 ? 1.8 : 2.2} />
+              </div>
+            ))}
+          </div>
+
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6 animate-fade-in">
             <span className="w-2 h-2 rounded-full bg-secondary-400 animate-pulse" />
             <span className="text-white/90 text-sm font-medium tracking-wide">

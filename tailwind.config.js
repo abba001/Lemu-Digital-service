@@ -69,6 +69,8 @@ export default {
         'slide-in-right': 'slideInRight 0.7s ease-out forwards',
         'float': 'float 6s ease-in-out infinite',
         'pulse-slow': 'pulseSlow 4s ease-in-out infinite',
+        'cinematic-float': 'cinematicFloat 4.8s ease-in-out infinite',
+        'cinematic-breathe': 'cinematicBreathe 6s ease-in-out infinite',
         'marquee': 'marquee 25s linear infinite',
       },
       keyframes: {
@@ -99,6 +101,14 @@ export default {
         pulseSlow: {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0.6' },
+        },
+        cinematicFloat: {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0) rotate(-2deg) scale(0.96)' },
+          '50%': { transform: 'translate3d(0, -10px, 0) rotate(2deg) scale(1.06)' },
+        },
+        cinematicBreathe: {
+          '0%, 100%': { transform: 'translate(-50%, -50%) scale(0.94)', opacity: '0.45' },
+          '50%': { transform: 'translate(-50%, -50%) scale(1.08)', opacity: '0.9' },
         },
         marquee: {
           '0%': { transform: 'translateX(0)' },
