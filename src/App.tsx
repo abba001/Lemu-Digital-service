@@ -11,12 +11,17 @@ import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 
 function App() {
-  const [adminRoute, setAdminRoute] = useState(() => window.location.hash === '#admin');
+  const isAdminPath = () => window.location.pathname.replace(/\/+$/, '') === '/admin';
+  const [adminRoute, setAdminRoute] = useState(() => isAdminPath() || window.location.hash === '#admin');
 
   useEffect(() => {
-    const handleHashChange = () => setAdminRoute(window.location.hash === '#admin');
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const handleLocationChange = () => setAdminRoute(isAdminPath() || window.location.hash === '#admin');
+    window.addEventListener('hashchange', handleLocationChange);
+    window.addEventListener('popstate', handleLocationChange);
+    return () => {
+      window.removeEventListener('hashchange', handleLocationChange);
+      window.removeEventListener('popstate', handleLocationChange);
+    };
   }, []);
 
   if (adminRoute) {

@@ -117,9 +117,17 @@ export default function Footer() {
           <p className="text-sm text-white/50">
             &copy; {new Date().getFullYear()} LEMU Digital Services. All rights reserved.
           </p>
-          <p className="text-sm text-white/50">
-            Proudly serving Maiduguri, Borno State.
-          </p>
+          <div className="flex items-center gap-5">
+            <p className="text-sm text-white/50">
+              Proudly serving Maiduguri, Borno State.
+            </p>
+            <a
+              href="https://lemu-digital-services-website-ggkm.bolt.host/admin#courses"
+              className="text-xs font-semibold text-white/50 hover:text-secondary-400 transition-colors"
+            >
+              Admin dashboard
+            </a>
+          </div>
         </div>
       </div>
     </footer>
