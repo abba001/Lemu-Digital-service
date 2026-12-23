@@ -9,13 +9,10 @@ import {
   Clock,
   Video,
   Users,
-  ExternalLink,
   CalendarCheck,
   CheckCircle2,
   X,
 } from 'lucide-react';
-
-const ACADEMY_URL = 'https://academy.innotechideationhub.org/courses';
 
 interface Course {
   slug: string;
@@ -227,7 +224,7 @@ export default function Courses() {
           ))}
         </div>
 
-        {/* Academy portal CTA */}
+        {/* LEMU enrollment guide */}
         <div className="mt-12 relative rounded-3xl overflow-hidden bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950 border border-white/10 p-8 sm:p-10">
           <div
             className="absolute inset-0 opacity-10"
@@ -237,27 +234,43 @@ export default function Courses() {
               backgroundSize: '32px 32px',
             }}
           />
-          <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div className="max-w-xl">
-              <h3 className="text-2xl font-bold text-white mb-2 flex items-center gap-3">
-                <GraduationCap className="w-7 h-7 text-secondary-400" />
-                Already enrolled? Go to your Academy Portal
+          <div className="relative">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 text-secondary-300 text-xs font-bold uppercase tracking-[0.2em]">
+                <CalendarCheck className="w-4 h-4" />
+                Enrollment, by LEMU
+              </span>
+              <h3 className="mt-3 text-2xl sm:text-3xl font-bold text-white">
+                Your next digital skill starts right here.
               </h3>
-              <p className="text-white/70 text-sm leading-relaxed">
-                All our courses live at the LEMU Academy — browse the full
-                catalog, access your classes, and manage your learning in one
-                place.
+              <p className="mt-3 text-white/70 text-sm sm:text-base leading-relaxed">
+                No confusing redirects and no unfinished pages. Choose a course,
+                tell us what you want to learn, and our LEMU team will confirm
+                your class schedule and payment details personally.
               </p>
             </div>
-            <a
-              href={ACADEMY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-shrink-0 inline-flex items-center gap-2 px-7 py-3.5 bg-white text-primary-800 font-semibold rounded-xl shadow-lg transition-all duration-300 hover:scale-105 hover:bg-white/90"
+
+            <div className="mt-8 grid sm:grid-cols-3 gap-4">
+              {[
+                { number: '01', title: 'Choose your course', text: 'Compare the learning paths above and pick the right fit.' },
+                { number: '02', title: 'Send your details', text: 'Complete the application form without leaving this website.' },
+                { number: '03', title: 'Get confirmed', text: 'LEMU contacts you with the next class and payment steps.' },
+              ].map((step) => (
+                <div key={step.number} className="rounded-2xl bg-white/[0.06] border border-white/10 p-4">
+                  <span className="text-secondary-400 text-xs font-bold tracking-wider">{step.number}</span>
+                  <h4 className="mt-2 text-white font-semibold">{step.title}</h4>
+                  <p className="mt-1.5 text-white/55 text-xs leading-relaxed">{step.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <button
+              onClick={() => setSelectedCourse(COURSES[0])}
+              className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 bg-secondary-500 hover:bg-secondary-600 text-white font-semibold rounded-xl shadow-lg shadow-secondary-500/20 transition-all duration-300 hover:scale-105"
             >
-              Visit the Academy Portal
-              <ExternalLink className="w-5 h-5" />
-            </a>
+              Start your LEMU application
+              <CalendarCheck className="w-5 h-5" />
+            </button>
           </div>
         </div>
       </div>
@@ -293,21 +306,19 @@ export default function Courses() {
                   for the next class.
                 </p>
                 <div className="flex flex-col gap-3">
-                  <a
-                    href={ACADEMY_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl transition-colors"
-                  >
-                    Preview the Academy Portal
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
                   <button
+                    onClick={closeBooking}
+                    className="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl transition-colors"
+                  >
+                    Back to course options
+                  </button>
+                  <a
+                    href="#contact"
                     onClick={closeBooking}
                     className="px-6 py-3 border border-neutral-200 hover:bg-neutral-50 text-neutral-700 text-sm font-semibold rounded-xl transition-colors"
                   >
-                    Done
-                  </button>
+                    Contact LEMU directly
+                  </a>
                 </div>
               </div>
             ) : (
