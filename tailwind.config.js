@@ -71,6 +71,7 @@ export default {
         'pulse-slow': 'pulseSlow 4s ease-in-out infinite',
         'cinematic-float': 'cinematicFloat 4.8s ease-in-out infinite',
         'cinematic-breathe': 'cinematicBreathe 6s ease-in-out infinite',
+        'cinematic-ring': 'cinematicRing 18s linear infinite',
         'marquee': 'marquee 25s linear infinite',
       },
       keyframes: {
@@ -109,6 +110,10 @@ export default {
         cinematicBreathe: {
           '0%, 100%': { transform: 'translate(-50%, -50%) scale(0.94)', opacity: '0.45' },
           '50%': { transform: 'translate(-50%, -50%) scale(1.08)', opacity: '0.9' },
+        },
+        cinematicRing: {
+          '0%': { transform: 'translate(-50%, -50%) rotate(0deg)' },
+          '100%': { transform: 'translate(-50%, -50%) rotate(360deg)' },
         },
         marquee: {
           '0%': { transform: 'translateX(0)' },

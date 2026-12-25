@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
+  ArrowUpRight,
   Bot,
   ChevronDown,
   FileCheck,
   Github,
+  Layers,
   Printer,
   Sparkles,
+  Terminal,
   Triangle,
   Users,
   Zap,
@@ -96,7 +99,8 @@ export default function Hero() {
 
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 w-full">
-        <div className="max-w-3xl">
+        <div className="grid lg:grid-cols-[1.05fr_0.95fr] items-center gap-12">
+          <div className="max-w-3xl">
           <div className="relative mb-8 h-36 sm:h-48 w-full max-w-[680px] animate-fade-in" aria-label="AI and digital tools">
             <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[90%] h-[78%] rounded-[50%] border border-white/10 bg-white/[0.03] blur-[1px] animate-cinematic-breathe" />
             <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[72%] h-[58%] rounded-[50%] border border-secondary-400/10" />
@@ -168,6 +172,66 @@ export default function Hero() {
                 <div className="text-xs text-white/60 mt-1">{stat.label}</div>
               </div>
             ))}
+          </div>
+        </div>
+
+          {/* Cinematic AI design studio */}
+          <div className="hidden lg:block relative min-h-[500px]" aria-label="AI website design preview">
+            <div className="absolute inset-10 rounded-[3rem] bg-primary-500/10 blur-3xl animate-pulse-slow" />
+            <div className="absolute left-1/2 top-1/2 w-80 h-80 -translate-x-1/2 -translate-y-1/2 rounded-full border border-secondary-400/20 animate-cinematic-ring" />
+            <div className="absolute left-1/2 top-1/2 w-64 h-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 animate-cinematic-breathe" />
+
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[19rem] rounded-3xl border border-white/15 bg-primary-950/80 backdrop-blur-xl shadow-2xl shadow-black/30 overflow-hidden animate-cinematic-float">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-secondary-500 flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="text-xs font-semibold text-white">LEMU AI Studio</span>
+                </div>
+                <span className="flex items-center gap-1.5 text-[10px] text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Live preview
+                </span>
+              </div>
+
+              <div className="p-5">
+                <div className="flex items-center gap-2 text-[10px] text-white/45 font-mono mb-4">
+                  <Terminal className="w-3.5 h-3.5" />
+                  /design/lemu-landing-page
+                </div>
+                <div className="space-y-3 font-mono text-xs">
+                  <div className="flex gap-2"><span className="text-secondary-400">01</span><span className="text-primary-300">const</span><span className="text-white/80"> vision = </span><span className="text-emerald-300">"build boldly"</span></div>
+                  <div className="flex gap-2"><span className="text-secondary-400">02</span><span className="text-white/45">AI.generate(</span><span className="text-orange-300">{`{`}</span></div>
+                  <div className="flex gap-2 pl-5"><span className="text-secondary-400">03</span><span className="text-white/60">style:</span><span className="text-sky-300"> "cinematic"</span></div>
+                  <div className="flex gap-2 pl-5"><span className="text-secondary-400">04</span><span className="text-white/60">layout:</span><span className="text-sky-300"> "conversion-ready"</span></div>
+                  <div className="flex gap-2"><span className="text-secondary-400">05</span><span className="text-orange-300">{`}`}</span><span className="text-white/45">)</span><span className="w-1.5 h-4 bg-secondary-400 animate-pulse" /></div>
+                </div>
+
+                <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10px] uppercase tracking-wider text-white/45">Generated interface</span>
+                    <ArrowUpRight className="w-4 h-4 text-secondary-400" />
+                  </div>
+                  <div className="h-2 w-3/4 rounded-full bg-white/15" />
+                  <div className="mt-2 h-2 w-1/2 rounded-full bg-white/10" />
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    <div className="h-12 rounded-lg bg-primary-500/40" />
+                    <div className="h-12 rounded-lg bg-secondary-500/30" />
+                    <div className="h-12 rounded-lg bg-emerald-500/25" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="absolute top-10 right-0 flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md px-4 py-3 shadow-xl animate-cinematic-float" style={{ animationDelay: '1.2s' }}>
+              <Layers className="w-4 h-4 text-secondary-400" />
+              <div><p className="text-[10px] text-white/45">Stack</p><p className="text-xs font-semibold text-white">AI + Web</p></div>
+            </div>
+            <div className="absolute bottom-16 left-0 flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md px-4 py-3 shadow-xl animate-cinematic-float" style={{ animationDelay: '2.2s' }}>
+              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <div><p className="text-[10px] text-white/45">Experience</p><p className="text-xs font-semibold text-white">Made to convert</p></div>
+            </div>
           </div>
         </div>
       </div>
