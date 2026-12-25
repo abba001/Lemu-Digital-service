@@ -20,6 +20,37 @@ const TYPE_SPEED_MS = 70;
 const HOLD_MS = 1600;
 const ERASE_SPEED_MS = 35;
 
+const designPrompts = [
+  {
+    label: 'AI launch',
+    prompt: 'Create a cinematic AI product launch page',
+    output: 'Cinematic product launch',
+    palette: 'Midnight / amber',
+    accentClass: 'bg-secondary-500/35',
+  },
+  {
+    label: 'SaaS dashboard',
+    prompt: 'Design a clean analytics dashboard for a growing team',
+    output: 'Clear data, faster decisions',
+    palette: 'Ocean / mint',
+    accentClass: 'bg-sky-500/35',
+  },
+  {
+    label: 'Creative studio',
+    prompt: 'Build a bold portfolio for an independent creative studio',
+    output: 'Ideas worth remembering',
+    palette: 'Coral / rose',
+    accentClass: 'bg-orange-500/35',
+  },
+  {
+    label: 'Online academy',
+    prompt: 'Create a warm enrollment page for an online academy',
+    output: 'Learn something that moves you',
+    palette: 'Emerald / gold',
+    accentClass: 'bg-emerald-500/35',
+  },
+] as const;
+
 const cinematicTools = [
   { label: 'AI automation', icon: Zap, className: 'bg-emerald-500 text-emerald-950', left: '7%', top: '44%' },
   { label: 'GitHub', icon: Github, className: 'bg-neutral-950 text-white', left: '27%', top: '16%' },
@@ -63,6 +94,15 @@ function useTypewriter(words: readonly string[]) {
 
 export default function Hero() {
   const typed = useTypewriter(AI_NAMES);
+  const [selectedPrompt, setSelectedPrompt] = useState(0);
+  const [generating, setGenerating] = useState(false);
+  const selectedDesign = designPrompts[selectedPrompt];
+
+  useEffect(() => {
+    setGenerating(true);
+    const generationTimer = window.setTimeout(() => setGenerating(false), 750);
+    return () => window.clearTimeout(generationTimer);
+  }, [selectedPrompt]);
 
   return (
     <section
@@ -176,12 +216,12 @@ export default function Hero() {
         </div>
 
           {/* Cinematic AI design studio */}
-          <div className="hidden lg:block relative min-h-[500px]" aria-label="AI website design preview">
+          <div className="relative min-h-[620px] sm:min-h-[560px] max-w-xl mx-auto w-full" aria-label="AI website design preview">
             <div className="absolute inset-10 rounded-[3rem] bg-primary-500/10 blur-3xl animate-pulse-slow" />
-            <div className="absolute left-1/2 top-1/2 w-80 h-80 -translate-x-1/2 -translate-y-1/2 rounded-full border border-secondary-400/20 animate-cinematic-ring" />
-            <div className="absolute left-1/2 top-1/2 w-64 h-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 animate-cinematic-breathe" />
+            <div className="absolute left-1/2 top-[42%] w-80 h-80 -translate-x-1/2 -translate-y-1/2 rounded-full border border-secondary-400/20 animate-cinematic-ring" />
+            <div className="absolute left-1/2 top-[42%] w-64 h-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 animate-cinematic-breathe" />
 
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[19rem] rounded-3xl border border-white/15 bg-primary-950/80 backdrop-blur-xl shadow-2xl shadow-black/30 overflow-hidden animate-cinematic-float">
+            <div className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 w-[19rem] rounded-3xl border border-white/15 bg-primary-950/80 backdrop-blur-xl shadow-2xl shadow-black/30 overflow-hidden animate-cinematic-float">
               <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-secondary-500 flex items-center justify-center">
@@ -200,6 +240,10 @@ export default function Hero() {
                   <Terminal className="w-3.5 h-3.5" />
                   /design/lemu-landing-page
                 </div>
+                <div className="mb-4 rounded-xl border border-secondary-400/15 bg-secondary-400/[0.06] px-3 py-2.5">
+                  <p className="text-[9px] uppercase tracking-wider text-secondary-300/70">Active prompt</p>
+                  <p className="mt-1 text-[11px] text-white/80 leading-relaxed">{selectedDesign.prompt}</p>
+                </div>
                 <div className="space-y-3 font-mono text-xs">
                   <div className="flex gap-2"><span className="text-secondary-400">01</span><span className="text-primary-300">const</span><span className="text-white/80"> vision = </span><span className="text-emerald-300">"build boldly"</span></div>
                   <div className="flex gap-2"><span className="text-secondary-400">02</span><span className="text-white/45">AI.generate(</span><span className="text-orange-300">{`{`}</span></div>
@@ -210,16 +254,18 @@ export default function Hero() {
 
                 <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] uppercase tracking-wider text-white/45">Generated interface</span>
-                    <ArrowUpRight className="w-4 h-4 text-secondary-400" />
+                    <span className="text-[10px] uppercase tracking-wider text-white/45">{generating ? 'Generating interface' : 'Generated interface'}</span>
+                    <ArrowUpRight className={`w-4 h-4 text-secondary-400 ${generating ? 'animate-pulse' : ''}`} />
                   </div>
-                  <div className="h-2 w-3/4 rounded-full bg-white/15" />
+                  <div className="text-sm font-semibold text-white">{selectedDesign.output}</div>
+                  <div className="mt-3 h-2 w-3/4 rounded-full bg-white/15" />
                   <div className="mt-2 h-2 w-1/2 rounded-full bg-white/10" />
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     <div className="h-12 rounded-lg bg-primary-500/40" />
-                    <div className="h-12 rounded-lg bg-secondary-500/30" />
+                    <div className={`h-12 rounded-lg ${selectedDesign.accentClass}`} />
                     <div className="h-12 rounded-lg bg-emerald-500/25" />
                   </div>
+                  <p className="mt-3 text-[10px] text-white/40">Palette: {selectedDesign.palette}</p>
                 </div>
               </div>
             </div>
@@ -228,9 +274,30 @@ export default function Hero() {
               <Layers className="w-4 h-4 text-secondary-400" />
               <div><p className="text-[10px] text-white/45">Stack</p><p className="text-xs font-semibold text-white">AI + Web</p></div>
             </div>
-            <div className="absolute bottom-16 left-0 flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md px-4 py-3 shadow-xl animate-cinematic-float" style={{ animationDelay: '2.2s' }}>
+            <div className="absolute bottom-28 left-0 flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md px-4 py-3 shadow-xl animate-cinematic-float" style={{ animationDelay: '2.2s' }}>
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <div><p className="text-[10px] text-white/45">Experience</p><p className="text-xs font-semibold text-white">Made to convert</p></div>
+            </div>
+
+            <div className="absolute bottom-0 inset-x-0 rounded-2xl border border-white/15 bg-primary-950/75 backdrop-blur-xl p-3 shadow-2xl">
+              <div className="flex items-center justify-between gap-3 mb-2">
+                <span className="text-[10px] uppercase tracking-[0.18em] text-white/45">Try a design prompt</span>
+                <span className={`text-[10px] font-semibold ${generating ? 'text-secondary-300' : 'text-emerald-300'}`}>
+                  {generating ? 'Generating...' : 'Ready to explore'}
+                </span>
+              </div>
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {designPrompts.map((design, index) => (
+                  <button
+                    key={design.label}
+                    type="button"
+                    onClick={() => setSelectedPrompt(index)}
+                    className={`flex-shrink-0 px-3 py-2 rounded-lg text-[11px] font-semibold transition-all ${selectedPrompt === index ? 'bg-secondary-500 text-white shadow-lg shadow-secondary-500/20' : 'bg-white/10 text-white/65 hover:bg-white/15 hover:text-white'}`}
+                  >
+                    {design.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
