@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import AcademyAdmin from '@/components/AcademyAdmin';
 
 type AuthMode = 'sign-in' | 'sign-up';
 type SortMode = 'newest' | 'oldest' | 'course' | 'name';
@@ -66,6 +67,7 @@ export default function AdminDashboard() {
   const [courseFilter, setCourseFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [activeView, setActiveView] = useState<'applications' | 'academy'>('applications');
 
   useEffect(() => {
     let active = true;
@@ -345,7 +347,15 @@ export default function AdminDashboard() {
         </div>
       </header>
 
+      <div className="bg-white border-b border-neutral-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 py-3">
+          <button type="button" onClick={() => setActiveView('applications')} className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${activeView === 'applications' ? 'bg-primary-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}><BookOpen className="mr-2 inline h-4 w-4" />Applications</button>
+          <button type="button" onClick={() => setActiveView('academy')} className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${activeView === 'academy' ? 'bg-primary-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}><GraduationCap className="mr-2 inline h-4 w-4" />Academy management</button>
+        </div>
+      </div>
+
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {activeView === 'academy' ? <AcademyAdmin session={session} /> : <>
         <div className="grid sm:grid-cols-3 gap-4 mb-7">
           <SummaryCard icon={BookOpen} label="Total applications" value={applications.length.toString()} />
           <SummaryCard icon={Clock3} label="Awaiting review" value={applications.filter((application) => application.status === 'new').length.toString()} />
@@ -441,6 +451,7 @@ export default function AdminDashboard() {
             ))}
           </div>
         )}
+        </>}
       </section>
 
       {selectedApplication && (

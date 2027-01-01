@@ -4,6 +4,7 @@ import { Menu, X, Printer } from 'lucide-react';
 const links = [
   { label: 'Home', href: '#home' },
   { label: 'Courses', href: '#courses' },
+  { label: 'Academy', href: '#academy' },
   { label: 'Services', href: '#services' },
   { label: 'About', href: '#about' },
   { label: 'Pricing', href: '#pricing' },
@@ -44,14 +45,14 @@ export default function Navbar() {
                 scrolled ? 'text-primary-800' : 'text-white'
               }`}
             >
-              LEMU DIGITAL
+              LEMU DIGITAL SERVICES
             </span>
             <span
               className={`text-[10px] uppercase tracking-widest font-sans font-medium transition-colors duration-300 ${
                 scrolled ? 'text-secondary-600' : 'text-white/80'
               }`}
             >
-              Services & Registration
+              & ACADEMY
             </span>
           </div>
         </a>

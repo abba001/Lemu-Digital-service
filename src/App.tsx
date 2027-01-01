@@ -3,6 +3,7 @@ import AdminDashboard from '@/components/AdminDashboard';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Courses from '@/components/Courses';
+import Academy from '@/components/Academy';
 import Services from '@/components/Services';
 import About from '@/components/About';
 import Pricing from '@/components/Pricing';
@@ -34,6 +35,7 @@ function App() {
       <main>
         <Hero />
         <Courses />
+        <Academy />
         <Services />
         <About />
         <Pricing />

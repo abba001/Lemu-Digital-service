@@ -2,6 +2,7 @@ import { Printer, MapPin, Phone, Mail, Facebook, Twitter, Instagram, MessageCirc
 
 const quickLinks = [
   { label: 'Home', href: '#home' },
+  { label: 'Academy', href: '#academy' },
   { label: 'Services', href: '#services' },
   { label: 'About Us', href: '#about' },
   { label: 'Pricing', href: '#pricing' },
@@ -35,14 +36,12 @@ export default function Footer() {
                 <Printer className="w-6 h-6 text-white" />
               </div>
               <div>
-                <div className="font-display font-bold text-lg">LEMU DIGITAL</div>
-                <div className="text-[10px] uppercase tracking-widest text-secondary-400">Services & Registration</div>
+                <div className="font-display font-bold text-lg">LEMU DIGITAL SERVICES</div>
+                <div className="text-[10px] uppercase tracking-widest text-secondary-400">& ACADEMY</div>
               </div>
             </div>
             <p className="text-sm text-white/60 leading-relaxed">
-              Your trusted digital services center in Maiduguri. From exam
-              registrations and printing to AI content creation and website
-              development — we handle it all with speed and professionalism.
+              Your trusted digital services center and practical technology learning community in Maiduguri. We help people register, create, build, and grow with confidence.
             </p>
             <div className="flex gap-3 mt-5">
               {[Facebook, Twitter, Instagram, MessageCircle].map((Icon, i) => (
@@ -115,7 +114,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-white/50">
-            &copy; {new Date().getFullYear()} LEMU Digital Services. All rights reserved.
+            &copy; {new Date().getFullYear()} LEMU Digital Services &amp; Academy. All rights reserved.
           </p>
           <div className="flex items-center gap-5">
             <p className="text-sm text-white/50">

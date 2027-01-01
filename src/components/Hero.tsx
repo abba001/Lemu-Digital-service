@@ -15,7 +15,7 @@ import {
   Clock,
 } from 'lucide-react';
 
-const AI_NAMES = ['Claude', 'ChatGPT', 'DeepSeek', 'Gemini'] as const;
+const AI_NAMES = ['Web Development', 'AI Content Creation', 'AI + Web Combo', 'DeepSeek', 'Claude', 'ChatGPT', 'Gemini'] as const;
 const TYPE_SPEED_MS = 70;
 const HOLD_MS = 1600;
 const ERASE_SPEED_MS = 35;
@@ -164,7 +164,7 @@ export default function Hero() {
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6 animate-fade-in">
             <span className="w-2 h-2 rounded-full bg-secondary-400 animate-pulse" />
             <span className="text-white/90 text-sm font-medium tracking-wide">
-              Your Trusted Digital Services Center in Maiduguri
+              LEMU DIGITAL SERVICES & ACADEMY · MAIDUGURI
             </span>
           </div>
 
@@ -177,10 +177,7 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 text-lg sm:text-xl text-white/80 leading-relaxed max-w-2xl animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
-            Hands-on online courses in AI content creation and website
-            development — the same tools powering Claude, ChatGPT, and
-            DeepSeek. Learn from anywhere, book your spot in seconds, and pay
-            securely online.
+            Hands-on learning in web development and AI content creation — from DeepSeek, Claude, ChatGPT, and Gemini to the skills that turn ideas into real digital work. Learn from anywhere and build with confidence.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-4 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
@@ -227,7 +224,7 @@ export default function Hero() {
                   <div className="w-7 h-7 rounded-lg bg-secondary-500 flex items-center justify-center">
                     <Sparkles className="w-4 h-4 text-white" />
                   </div>
-                  <span className="text-xs font-semibold text-white">LEMU AI Studio</span>
+                  <span className="text-xs font-semibold text-white">LEMU Digital Studio</span>
                 </div>
                 <span className="flex items-center gap-1.5 text-[10px] text-emerald-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
