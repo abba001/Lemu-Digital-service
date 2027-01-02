@@ -42,6 +42,7 @@ function slugify(value: string) {
 export default function AcademyAdmin({ session }: Props) {
   const [courses, setCourses] = useState<AcademyCourse[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [queuedNotifications, setQueuedNotifications] = useState(0);
   const [courseForm, setCourseForm] = useState<CourseForm>(emptyCourse);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [studentEmail, setStudentEmail] = useState('');
@@ -54,13 +55,14 @@ export default function AcademyAdmin({ session }: Props) {
   async function loadAcademyData() {
     setLoading(true);
     setError(null);
-    const [courseResult, enrollmentResult] = await Promise.all([
+    const [courseResult, enrollmentResult, notificationResult] = await Promise.all([
       supabase.from('academy_courses').select('id, slug, title, description, duration, level, format, price, featured, published, whatsapp_group_link').order('created_at', { ascending: false }),
       supabase.from('academy_enrollments').select('id, student_id, student_email, access_status, whatsapp_access_granted, enrolled_at, academy_courses(title, slug)').order('updated_at', { ascending: false }),
+      supabase.from('academy_notifications').select('id').eq('status', 'queued'),
     ]);
 
-    if (courseResult.error || enrollmentResult.error) {
-      console.error('Academy management data could not be loaded', courseResult.error ?? enrollmentResult.error);
+    if (courseResult.error || enrollmentResult.error || notificationResult.error) {
+      console.error('Academy management data could not be loaded', courseResult.error ?? enrollmentResult.error ?? notificationResult.error);
       setError('Academy management data could not be loaded. Please try again.');
     } else {
       setCourses((courseResult.data ?? []) as AcademyCourse[]);
@@ -69,6 +71,7 @@ export default function AcademyAdmin({ session }: Props) {
         academy_courses: Array.isArray(row.academy_courses) ? row.academy_courses[0] ?? null : row.academy_courses,
       }));
       setEnrollments(normalizedEnrollments as unknown as Enrollment[]);
+      setQueuedNotifications(notificationResult.data?.length ?? 0);
       setSelectedCourseId((current) => current || (courseResult.data?.[0]?.id ?? ''));
     }
     setLoading(false);
@@ -154,7 +157,7 @@ export default function AcademyAdmin({ session }: Props) {
       <div className="grid gap-4 sm:grid-cols-3">
         <Metric icon={BookOpen} label="Courses" value={courses.length.toString()} />
         <Metric icon={Users} label="Student access" value={enrollments.length.toString()} />
-        <Metric icon={Mail} label="Access workflow" value="Ready" />
+        <Metric icon={Mail} label="Email queue" value={queuedNotifications.toString()} />
       </div>
 
       {error && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
@@ -183,7 +186,7 @@ export default function AcademyAdmin({ session }: Props) {
       </div>
 
       <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-        <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-700">Student access</p><h2 className="mt-1 text-xl font-bold text-primary-950">Activate a student and their learning community</h2><p className="mt-2 text-sm text-neutral-500">The student must create a portal account first. Activation makes the course available immediately and queues an email notification.</p></div>
+        <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-700">Student access</p><h2 className="mt-1 text-xl font-bold text-primary-950">Activate a student and their learning community</h2><p className="mt-2 text-sm text-neutral-500">The student must create a portal account first. Activation makes the course available immediately and queues an update for the student portal. External Gmail delivery can be connected to this queue when the email service is enabled.</p></div>
         <form className="mt-5 grid gap-3 lg:grid-cols-[1fr_1fr_auto]" onSubmit={enrollStudent}><input type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} required placeholder="student@gmail.com" className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-800 outline-none focus:border-primary-500" /><select value={selectedCourseId} onChange={(event) => setSelectedCourseId(event.target.value)} required className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-800 outline-none focus:border-primary-500"><option value="">Choose a course</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select><button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-800"><Send className="h-4 w-4" />Activate student</button></form>
         <div className="mt-6 space-y-3">{enrollments.length === 0 ? <p className="rounded-xl bg-neutral-50 p-5 text-center text-sm text-neutral-500">No student access has been activated yet.</p> : enrollments.map((enrollment) => <div key={enrollment.id} className="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4 lg:flex-row lg:items-center lg:justify-between"><div><p className="text-sm font-semibold text-primary-950">{enrollment.student_email ?? `Student account ending ${enrollment.student_id.slice(0, 8)}`}</p><p className="mt-1 text-xs text-neutral-500">{enrollment.academy_courses?.title ?? 'Course unavailable'} · Added {new Date(enrollment.enrolled_at).toLocaleDateString('en-NG')}</p></div><div className="flex flex-wrap items-center gap-2"><select value={enrollment.access_status} onChange={(event) => void updateEnrollment(enrollment, { access_status: event.target.value as Enrollment['access_status'] })} className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700"><option value="pending">Pending</option><option value="active">Active</option><option value="paused">Paused</option><option value="completed">Completed</option></select><button type="button" onClick={() => void updateEnrollment(enrollment, { whatsapp_access_granted: !enrollment.whatsapp_access_granted })} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${enrollment.whatsapp_access_granted ? 'bg-accent-100 text-accent-700' : 'border border-neutral-200 bg-white text-neutral-600'}`}>{enrollment.whatsapp_access_granted ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}{enrollment.whatsapp_access_granted ? 'WhatsApp enabled' : 'Enable WhatsApp'}</button></div></div>)}</div>
       </section>

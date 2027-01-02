@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
   ArrowRight,
+  Bell,
   BookOpen,
   CheckCircle2,
   Clock3,
@@ -31,6 +32,13 @@ type AcademyCourse = {
   featured: boolean;
 };
 
+type StudentNotification = {
+  id: string;
+  subject: string;
+  status: 'queued' | 'sent' | 'failed';
+  created_at: string;
+};
+
 type StudentEnrollment = {
   id: string;
   access_status: 'pending' | 'active' | 'paused' | 'completed';
@@ -52,6 +60,7 @@ export default function Academy() {
   const [courses, setCourses] = useState<AcademyCourse[]>([]);
   const [session, setSession] = useState<Session | null>(null);
   const [enrollments, setEnrollments] = useState<StudentEnrollment[]>([]);
+  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [studentLoading, setStudentLoading] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>('sign-in');
@@ -88,7 +97,10 @@ export default function Academy() {
 
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
-      if (!nextSession) setEnrollments([]);
+      if (!nextSession) {
+        setEnrollments([]);
+        setNotifications([]);
+      }
     });
 
     return () => {
@@ -105,22 +117,32 @@ export default function Academy() {
     setStudentLoading(true);
 
     async function loadStudentPortal() {
-      const { data, error } = await supabase
-        .from('academy_enrollments')
-        .select('id, access_status, whatsapp_access_granted, enrolled_at, academy_courses(title, slug, description, duration, whatsapp_group_link)')
-        .eq('student_id', userId)
-        .order('updated_at', { ascending: false });
+      const [enrollmentResult, notificationResult] = await Promise.all([
+        supabase
+          .from('academy_enrollments')
+          .select('id, access_status, whatsapp_access_granted, enrolled_at, academy_courses(title, slug, description, duration, whatsapp_group_link)')
+          .eq('student_id', userId)
+          .order('updated_at', { ascending: false }),
+        supabase
+          .from('academy_notifications')
+          .select('id, subject, status, created_at')
+          .eq('student_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(4),
+      ]);
 
       if (!active) return;
-      if (error) {
-        console.error('Student access could not be loaded', error);
+      if (enrollmentResult.error || notificationResult.error) {
+        console.error('Student portal could not be loaded', enrollmentResult.error ?? notificationResult.error);
         setEnrollments([]);
+        setNotifications([]);
       } else {
-        const normalized = (data ?? []).map((row) => ({
+        const normalized = (enrollmentResult.data ?? []).map((row) => ({
           ...row,
           academy_courses: Array.isArray(row.academy_courses) ? row.academy_courses[0] ?? null : row.academy_courses,
         }));
         setEnrollments(normalized as unknown as StudentEnrollment[]);
+        setNotifications((notificationResult.data ?? []) as StudentNotification[]);
       }
       setStudentLoading(false);
     }
@@ -236,6 +258,20 @@ export default function Academy() {
                           </div>
                         );
                       })}
+                    </div>
+                  )}
+
+                  {notifications.length > 0 && (
+                    <div className="mt-5 rounded-2xl border border-white/10 bg-black/10 p-4">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-white/45"><Bell className="h-3.5 w-3.5 text-secondary-300" />Updates</div>
+                      <div className="mt-3 space-y-2">
+                        {notifications.map((notification) => (
+                          <div key={notification.id} className="flex items-start justify-between gap-3 rounded-xl bg-white/[0.04] px-3 py-2.5">
+                            <p className="text-xs leading-relaxed text-white/70">{notification.subject}</p>
+                            <span className={`whitespace-nowrap text-[10px] font-bold uppercase ${notification.status === 'sent' ? 'text-accent-300' : notification.status === 'failed' ? 'text-red-300' : 'text-secondary-300'}`}>{notification.status}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
