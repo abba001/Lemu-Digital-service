@@ -328,7 +328,7 @@ export default function Academy() {
 
   async function markLessonComplete(lessonId: string, completed: boolean) {
     if (!classroom || !session) return;
-    const courseId = course.id;
+    const courseId = classroom.enrollment.academy_courses?.id;
     if (!courseId) return;
 
     const existing = classroom.progress.find((row) => row.lesson_id === lessonId);
@@ -433,6 +433,9 @@ export default function Academy() {
                             </div>
                             <div className="mt-4 flex flex-wrap gap-2">
                               <span className="inline-flex items-center gap-1.5 text-xs text-white/55"><BookOpen className="h-3.5 w-3.5" />Course access</span>
+                              {activeAccess && (
+                                <button type="button" onClick={() => void openClassroom(enrollment)} className="inline-flex items-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-primary-400"><PlayCircle className="h-3.5 w-3.5" />Open classroom</button>
+                              )}
                               {activeAccess && enrollment.whatsapp_access_granted && course.whatsapp_group_link ? (
                                 <a href={course.whatsapp_group_link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-accent-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-accent-600"><MessageCircle className="h-3.5 w-3.5" />Join WhatsApp group</a>
                               ) : <span className="text-xs text-white/40">Group access will appear after activation</span>}
@@ -440,6 +443,24 @@ export default function Academy() {
                           </div>
                         );
                       })}
+                    </div>
+                  )}
+
+                  {payments.length > 0 && (
+                    <div className="mt-5 rounded-2xl border border-white/10 bg-black/10 p-4">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-white/45"><Mail className="h-3.5 w-3.5 text-secondary-300" />Payments</div>
+                      <div className="mt-3 space-y-2">
+                        {payments.map((payment) => (
+                          <div key={payment.id} className="rounded-xl bg-white/[0.04] px-3 py-2.5">
+                            <div className="flex items-center justify-between gap-3">
+                              <p className="text-xs font-semibold text-white/80">{payment.amount}</p>
+                              <span className={`whitespace-nowrap text-[10px] font-bold uppercase ${payment.payment_status === 'successful' ? 'text-accent-300' : payment.payment_status === 'pending' ? 'text-secondary-300' : 'text-red-300'}`}>{payment.payment_status}</span>
+                            </div>
+                            <p className="mt-1 text-[11px] text-white/40">Ref {payment.payment_reference}</p>
+                          </div>
+                        ))}
+                        <p className="pt-1 text-[11px] leading-relaxed text-white/40">After sending your payment by bank transfer or POS at the LEMU office, LEMU confirms it here and your course opens.</p>
+                      </div>
                     </div>
                   )}
 
@@ -477,6 +498,110 @@ export default function Academy() {
             </div>
           </div>
 
+          {classroom && (
+            <div className="mt-10 rounded-[2rem] border border-white/10 bg-white/[0.05] p-5 shadow-2xl shadow-black/20 backdrop-blur-xl sm:p-7">
+              <div className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary-300">Learning classroom</p>
+                  <h3 className="mt-1 text-xl font-bold">{classroom.enrollment.academy_courses?.title ?? 'Course'}</h3>
+                </div>
+                <button type="button" onClick={() => { setClassroom(null); setPdfUrl(null); }} className="self-start rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-white/70 transition hover:border-white/30 hover:text-white">Close classroom</button>
+              </div>
+              {(() => {
+                const allLessons = classroom.modules.flatMap((module) => module.academy_lessons);
+                const completedCount = allLessons.filter((lesson) => classroom.progress.some((row) => row.lesson_id === lesson.id && row.completed)).length;
+                const percent = allLessons.length === 0 ? 0 : Math.round((completedCount / allLessons.length) * 100);
+                const activeLesson = allLessons.find((lesson) => lesson.id === activeLessonId) ?? null;
+                const activeProgress = activeLesson ? classroom.progress.find((row) => row.lesson_id === activeLesson.id) : undefined;
+
+                return (
+                  <div className="mt-5">
+                    <div className="flex items-center justify-between gap-3 text-xs text-white/55">
+                      <span>{completedCount} of {allLessons.length} lessons completed</span>
+                      <span className="font-bold text-accent-300">{percent}%</span>
+                    </div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full rounded-full bg-gradient-to-r from-primary-500 to-accent-400 transition-all duration-500" style={{ width: `${percent}%` }} />
+                    </div>
+
+                    <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
+                      <nav className="space-y-4">
+                        {classroom.modules.length === 0 && <p className="rounded-2xl border border-white/10 bg-black/10 p-4 text-sm text-white/50">Your instructor has not published lessons for this course yet. Check back soon.</p>}
+                        {classroom.modules.map((module, moduleIndex) => (
+                          <div key={module.id} className="rounded-2xl border border-white/10 bg-black/10 p-4">
+                            <p className="text-xs font-bold uppercase tracking-wider text-white/45">Module {moduleIndex + 1}</p>
+                            <p className="mt-1 text-sm font-semibold text-white">{module.title}</p>
+                            <ul className="mt-3 space-y-1.5">
+                              {module.academy_lessons.map((lesson, lessonIndex) => {
+                                const done = classroom.progress.some((row) => row.lesson_id === lesson.id && row.completed);
+                                const isActive = lesson.id === activeLessonId;
+                                return (
+                                  <li key={lesson.id}>
+                                    <button type="button" onClick={() => { setActiveLessonId(lesson.id); setPdfUrl(null); }} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition ${isActive ? 'bg-secondary-500/20 text-white' : 'text-white/60 hover:bg-white/[0.06]'}`}>
+                                      {done ? <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0 text-accent-300" /> : <PlayCircle className="h-3.5 w-3.5 flex-shrink-0 text-white/35" />}
+                                      <span className="flex-1">{moduleIndex + 1}.{lessonIndex + 1} {lesson.title}</span>
+                                      {lesson.duration && <span className="whitespace-nowrap text-[10px] text-white/35">{lesson.duration}</span>}
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        ))}
+                      </nav>
+
+                      <div>
+                        {activeLesson ? (
+                          <div>
+                            <h4 className="text-lg font-bold text-white">{activeLesson.title}</h4>
+                            {activeLesson.description && <p className="mt-2 text-sm leading-relaxed text-white/60">{activeLesson.description}</p>}
+                            {activeLesson.video_url && embedUrl(activeLesson.video_url) && (
+                              <div className="mt-4 aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
+                                <iframe src={embedUrl(activeLesson.video_url) as string} title={activeLesson.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+                              </div>
+                            )}
+                            {activeLesson.pdf_path && (
+                              <div className="mt-4">
+                                {pdfUrl && <iframe src={pdfUrl} title={`${activeLesson.title} material`} className="h-72 w-full rounded-2xl border border-white/10 bg-white" />}
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                  {!pdfUrl && <button type="button" onClick={() => void openLessonPdf(activeLesson)} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"><BookOpen className="h-3.5 w-3.5" />Open lesson PDF</button>}
+                                  {pdfUrl && <a href={pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"><Download className="h-3.5 w-3.5" />Open in new tab</a>}
+                                </div>
+                              </div>
+                            )}
+                            <div className="mt-5 flex flex-wrap items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => void markLessonComplete(activeLesson.id, !(activeProgress?.completed ?? false))}
+                                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${activeProgress?.completed ? 'bg-accent-500 text-white hover:bg-accent-600' : 'bg-secondary-500 text-white hover:bg-secondary-600'}`}
+                              >
+                                <CheckCircle2 className="h-4 w-4" />
+                                {activeProgress?.completed ? 'Completed' : 'Mark as completed'}
+                              </button>
+                              {(() => {
+                                const index = allLessons.findIndex((lesson) => lesson.id === activeLesson.id);
+                                const previous = allLessons[index - 1];
+                                const next = allLessons[index + 1];
+                                return (
+                                  <div className="flex gap-2">
+                                    <button type="button" disabled={!previous} onClick={() => { setActiveLessonId(previous?.id ?? null); setPdfUrl(null); }} className="rounded-xl border border-white/15 px-3.5 py-2.5 text-xs font-semibold text-white/70 transition hover:border-white/30 hover:text-white disabled:opacity-30">Previous</button>
+                                    <button type="button" disabled={!next} onClick={() => { setActiveLessonId(next?.id ?? null); setPdfUrl(null); }} className="rounded-xl border border-white/15 px-3.5 py-2.5 text-xs font-semibold text-white/70 transition hover:border-white/30 hover:text-white disabled:opacity-30">Next</button>
+                                  </div>
+                                );
+                              })()}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="rounded-2xl border border-white/10 bg-black/10 p-6 text-sm text-white/50">Select a lesson from the list to start learning.</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           <div className="mt-14 grid gap-4 md:grid-cols-3">
             {loading ? <div className="md:col-span-3 rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center text-sm text-white/50">Loading the current learning paths...</div> : courses.map((course, index) => (
               <article key={course.id} className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.05] p-6 transition duration-300 hover:-translate-y-1 hover:border-secondary-300/40 hover:bg-white/[0.08]">
@@ -495,8 +620,8 @@ export default function Academy() {
                   {enrollingCourseId === course.id ? 'Sending...' : session ? 'Enroll in this course' : 'Sign in to enroll'}
                 </button>
               </article>
-            )))}
-          {enrollFeedback && <p className="mt-4 rounded-xl border border-accent-300/20 bg-accent-400/10 p-4 text-sm text-accent-200 md:col-span-3">{enrollFeedback}</p>}
+            ))}
+            {enrollFeedback && <p className="mt-4 rounded-xl border border-accent-300/20 bg-accent-400/10 p-4 text-sm text-accent-200 md:col-span-3">{enrollFeedback}</p>}
           </div>
           <div className="mt-8 flex flex-col justify-between gap-5 rounded-2xl border border-white/10 bg-primary-900/50 p-5 sm:flex-row sm:items-center sm:p-6">
             <div className="flex items-start gap-3"><Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-secondary-300" /><p className="text-sm leading-relaxed text-white/65">After activation, your student desk keeps your course access, updates, and WhatsApp learning community in one place.</p></div>
