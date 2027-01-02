@@ -6,14 +6,15 @@ import {
   BookOpen,
   CheckCircle2,
   Clock3,
+  Download,
   ExternalLink,
   GraduationCap,
   LogIn,
   Mail,
   MessageCircle,
+  PlayCircle,
   ShieldCheck,
   Sparkles,
-  UserRound,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useReveal } from '@/hooks/useReveal';
@@ -45,6 +46,7 @@ type StudentEnrollment = {
   whatsapp_access_granted: boolean;
   enrolled_at: string;
   academy_courses: {
+    id: string;
     title: string;
     slug: string;
     description: string;
@@ -53,6 +55,55 @@ type StudentEnrollment = {
   } | null;
 };
 
+type StudentPayment = {
+  id: string;
+  course_id: string;
+  amount: string;
+  payment_reference: string;
+  payment_status: 'pending' | 'successful' | 'failed' | 'refunded';
+  created_at: string;
+};
+
+type CourseModule = {
+  id: string;
+  title: string;
+  description: string | null;
+  sort_order: number;
+  academy_lessons: CourseLesson[];
+};
+
+type CourseLesson = {
+  id: string;
+  title: string;
+  description: string | null;
+  video_url: string | null;
+  pdf_path: string | null;
+  duration: string | null;
+  sort_order: number;
+};
+
+type LessonProgressRow = {
+  id: string;
+  lesson_id: string;
+  completed: boolean;
+  video_position: number;
+};
+
+type ClassroomState = {
+  enrollment: StudentEnrollment;
+  modules: CourseModule[];
+  progress: LessonProgressRow[];
+};
+
+function embedUrl(raw: string): string | null {
+  const url = raw.trim();
+  const youtube = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if (youtube) return `https://www.youtube.com/embed/${youtube[1]}`;
+  const vimeo = url.match(/vimeo\.com\/(\d+)/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  return url.startsWith('https://') ? url : null;
+}
+
 const courseAccents = ['from-primary-500 to-sky-400', 'from-secondary-500 to-orange-400', 'from-accent-500 to-teal-300'];
 
 export default function Academy() {
@@ -60,7 +111,13 @@ export default function Academy() {
   const [courses, setCourses] = useState<AcademyCourse[]>([]);
   const [session, setSession] = useState<Session | null>(null);
   const [enrollments, setEnrollments] = useState<StudentEnrollment[]>([]);
+  const [payments, setPayments] = useState<StudentPayment[]>([]);
   const [notifications, setNotifications] = useState<StudentNotification[]>([]);
+  const [classroom, setClassroom] = useState<ClassroomState | null>(null);
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [enrollingCourseId, setEnrollingCourseId] = useState<string | null>(null);
+  const [enrollFeedback, setEnrollFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [studentLoading, setStudentLoading] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>('sign-in');
@@ -99,7 +156,11 @@ export default function Academy() {
       setSession(nextSession);
       if (!nextSession) {
         setEnrollments([]);
+        setPayments([]);
         setNotifications([]);
+        setClassroom(null);
+        setActiveLessonId(null);
+        setPdfUrl(null);
       }
     });
 
@@ -117,12 +178,17 @@ export default function Academy() {
     setStudentLoading(true);
 
     async function loadStudentPortal() {
-      const [enrollmentResult, notificationResult] = await Promise.all([
+      const [enrollmentResult, paymentResult, notificationResult] = await Promise.all([
         supabase
           .from('academy_enrollments')
-          .select('id, access_status, whatsapp_access_granted, enrolled_at, academy_courses(title, slug, description, duration, whatsapp_group_link)')
+          .select('id, access_status, whatsapp_access_granted, enrolled_at, academy_courses(id, title, slug, description, duration, whatsapp_group_link)')
           .eq('student_id', userId)
           .order('updated_at', { ascending: false }),
+        supabase
+          .from('academy_payments')
+          .select('id, course_id, amount, payment_reference, payment_status, created_at')
+          .eq('student_id', userId)
+          .order('created_at', { ascending: false }),
         supabase
           .from('academy_notifications')
           .select('id, subject, status, created_at')
@@ -132,9 +198,10 @@ export default function Academy() {
       ]);
 
       if (!active) return;
-      if (enrollmentResult.error || notificationResult.error) {
-        console.error('Student portal could not be loaded', enrollmentResult.error ?? notificationResult.error);
+      if (enrollmentResult.error || paymentResult.error || notificationResult.error) {
+        console.error('Student portal could not be loaded', enrollmentResult.error ?? paymentResult.error ?? notificationResult.error);
         setEnrollments([]);
+        setPayments([]);
         setNotifications([]);
       } else {
         const normalized = (enrollmentResult.data ?? []).map((row) => ({
@@ -142,6 +209,7 @@ export default function Academy() {
           academy_courses: Array.isArray(row.academy_courses) ? row.academy_courses[0] ?? null : row.academy_courses,
         }));
         setEnrollments(normalized as unknown as StudentEnrollment[]);
+        setPayments((paymentResult.data ?? []) as StudentPayment[]);
         setNotifications((notificationResult.data ?? []) as StudentNotification[]);
       }
       setStudentLoading(false);
@@ -171,6 +239,120 @@ export default function Academy() {
 
     if (authMode === 'sign-up' && !result.data.session) {
       setAuthMessage('Your student account is ready. Check your email if confirmation is required, then sign in.');
+    }
+  }
+
+  async function requestEnrollment(courseId: string) {
+    setEnrollingCourseId(courseId);
+    setEnrollFeedback(null);
+    const { data, error } = await supabase.rpc('student_request_enrollment', { p_course_id: courseId });
+    setEnrollingCourseId(null);
+
+    if (error) {
+      console.error('Enrollment request failed', error);
+      setEnrollFeedback('Your request could not be saved. Please try again or contact LEMU on WhatsApp.');
+      return;
+    }
+
+    setEnrollFeedback('Request received. Send your payment and LEMU will activate your access.');
+    if (session) {
+      setStudentLoading(true);
+      const userId = session.user.id;
+      const [enrollmentResult, paymentResult] = await Promise.all([
+        supabase
+          .from('academy_enrollments')
+          .select('id, access_status, whatsapp_access_granted, enrolled_at, academy_courses(id, title, slug, description, duration, whatsapp_group_link)')
+          .eq('student_id', userId)
+          .order('updated_at', { ascending: false }),
+        supabase
+          .from('academy_payments')
+          .select('id, course_id, amount, payment_reference, payment_status, created_at')
+          .eq('student_id', userId)
+          .order('created_at', { ascending: false }),
+      ]);
+      if (!enrollmentResult.error && !paymentResult.error) {
+        const normalized = (enrollmentResult.data ?? []).map((row) => ({
+          ...row,
+          academy_courses: Array.isArray(row.academy_courses) ? row.academy_courses[0] ?? null : row.academy_courses,
+        }));
+        setEnrollments(normalized as unknown as StudentEnrollment[]);
+        setPayments((paymentResult.data ?? []) as StudentPayment[]);
+      }
+      setStudentLoading(false);
+    }
+  }
+
+  async function openClassroom(enrollment: StudentEnrollment) {
+    const course = enrollment.academy_courses;
+    if (!course || !session) return;
+    setEnrollFeedback(null);
+    setPdfUrl(null);
+
+    const [moduleResult, progressResult] = await Promise.all([
+      supabase
+        .from('academy_modules')
+        .select('id, title, description, sort_order, academy_lessons(id, title, description, video_url, pdf_path, duration, sort_order)')
+        .eq('course_id', course.id)
+        .order('sort_order'),
+      supabase
+        .from('academy_lesson_progress')
+        .select('id, lesson_id, completed, video_position')
+        .eq('student_id', session.user.id),
+    ]);
+
+    if (moduleResult.error || progressResult.error) {
+      console.error('Classroom could not be loaded', moduleResult.error ?? progressResult.error);
+      setEnrollFeedback('Your classroom could not be loaded. Please try again.');
+      return;
+    }
+
+    const normalizedModules = ((moduleResult.data ?? []) as unknown as { id: string; title: string; description: string | null; sort_order: number; academy_lessons: CourseLesson[] | null }[])
+      .map((row) => ({ ...row, academy_lessons: (row.academy_lessons ?? []).slice().sort((a, b) => a.sort_order - b.sort_order) }))
+      .sort((a, b) => a.sort_order - b.sort_order);
+
+    setClassroom({ enrollment, modules: normalizedModules, progress: (progressResult.data ?? []) as LessonProgressRow[] });
+    const firstLesson = normalizedModules[0]?.academy_lessons[0];
+    setActiveLessonId(firstLesson?.id ?? null);
+  }
+
+  async function openLessonPdf(lesson: CourseLesson) {
+    if (!lesson.pdf_path) return;
+    const { data, error } = await supabase.storage.from('academy-materials').createSignedUrl(lesson.pdf_path, 300);
+    if (error || !data) {
+      console.error('PDF could not be opened', error);
+      setEnrollFeedback('That document could not be opened. Please try again.');
+      return;
+    }
+    setPdfUrl(data.signedUrl);
+  }
+
+  async function markLessonComplete(lessonId: string, completed: boolean) {
+    if (!classroom || !session) return;
+    const courseId = course.id;
+    if (!courseId) return;
+
+    const existing = classroom.progress.find((row) => row.lesson_id === lessonId);
+    if (existing) {
+      const { error } = await supabase
+        .from('academy_lesson_progress')
+        .update({ completed, completed_at: completed ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
+        .eq('id', existing.id);
+      if (error) {
+        console.error('Progress could not be saved', error);
+        return;
+      }
+      setClassroom({ ...classroom, progress: classroom.progress.map((row) => row.lesson_id === lessonId ? { ...row, completed } : row) });
+    } else {
+      const { data, error } = await supabase
+        .from('academy_lesson_progress')
+        .insert({ lesson_id: lessonId, course_id: courseId, completed })
+        .select('id, lesson_id, completed, video_position')
+        .maybeSingle();
+      if (error || !data) {
+        console.error('Progress could not be saved', error);
+        return;
+      }
+      setClassroom({ ...classroom, progress: [...classroom.progress, data as LessonProgressRow] });
     }
   }
 
@@ -304,11 +486,18 @@ export default function Academy() {
                 <h3 className="mt-5 text-xl font-bold">{course.title}</h3>
                 <p className="mt-3 min-h-[72px] text-sm leading-relaxed text-white/55">{course.description}</p>
                 <div className="mt-5 flex flex-wrap gap-2 text-xs text-white/55"><span className="inline-flex items-center gap-1.5 rounded-lg bg-black/15 px-2.5 py-2"><Clock3 className="h-3.5 w-3.5 text-secondary-300" />{course.duration}</span><span className="rounded-lg bg-black/15 px-2.5 py-2">{course.level}</span></div>
-                <a href="#courses" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-secondary-300 transition group-hover:gap-3">View enrollment options <ArrowRight className="h-4 w-4" /></a>
+                <button
+                  type="button"
+                  disabled={!session || enrollingCourseId === course.id}
+                  onClick={() => void requestEnrollment(course.id)}
+                  className="mt-6 inline-flex items-center gap-2 rounded-xl bg-secondary-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-secondary-600 disabled:opacity-50"
+                >
+                  {enrollingCourseId === course.id ? 'Sending...' : session ? 'Enroll in this course' : 'Sign in to enroll'}
+                </button>
               </article>
-            ))}
+            )))}
+          {enrollFeedback && <p className="mt-4 rounded-xl border border-accent-300/20 bg-accent-400/10 p-4 text-sm text-accent-200 md:col-span-3">{enrollFeedback}</p>}
           </div>
-
           <div className="mt-8 flex flex-col justify-between gap-5 rounded-2xl border border-white/10 bg-primary-900/50 p-5 sm:flex-row sm:items-center sm:p-6">
             <div className="flex items-start gap-3"><Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-secondary-300" /><p className="text-sm leading-relaxed text-white/65">After activation, your student desk keeps your course access, updates, and WhatsApp learning community in one place.</p></div>
             <a href="#contact" className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-white transition hover:text-secondary-300">Talk to LEMU <ExternalLink className="h-4 w-4" /></a>
